@@ -681,7 +681,7 @@ public partial class UbAnimateToolboxData
                 { UnanimatedAction.DefaultStageScene, [new EnumStringOption<StageSceneAction>("Stage")] },
                 { UnanimatedAction.ShowBackgroundVideo, [] },
                 { UnanimatedAction.DisableCountdown, [] },
-                { UnanimatedAction.CustomCountdown, [new FloatOption("Beat Length (60000/bpm)", 500, 0, 60000, 0.01f), new StringOption("Beats", "", CountdownBeatsText)]},
+                { UnanimatedAction.CustomCountdown, [new FloatOption("Lead In Time", 750, 0, 10000, 1), new FloatOption("Beat Length (60000/bpm)", 500, 0, 60000, 0.01f), new StringOption("Beats", "", CountdownBeatsText)]},
                 { UnanimatedAction.LegacyCameraUnits, [] },
             }
         },
