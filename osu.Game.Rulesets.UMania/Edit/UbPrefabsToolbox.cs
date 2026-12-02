@@ -252,9 +252,11 @@ public partial class UbPrefabsToolbox : EditorToolboxGroup
     {
         var selected = editorBeatmap.SelectedHitObjects.OfType<ManiaHitObject>().ToList();
         
+        var sorted = selected.OrderByDescending(h => editorBeatmap.FindIndex(h)).ToList();
+        
         var maniaBeatmap = new ManiaBeatmap(new StageDefinition(6));
         
-        maniaBeatmap.HitObjects.AddRange(selected);
+        maniaBeatmap.HitObjects.AddRange(sorted);
         
         var passthrough = new PassBeatmapConverter(maniaBeatmap, new UManiaRuleset(), false, 0);
         var converted = passthrough.ConvertBeatmap(maniaBeatmap, CancellationToken.None);
