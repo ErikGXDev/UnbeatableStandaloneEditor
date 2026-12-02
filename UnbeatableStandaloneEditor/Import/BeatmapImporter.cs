@@ -109,6 +109,11 @@ public class BeatmapImporter
         // Ensure the beatmap metadata references the cover image.
         beatmap.Metadata.BackgroundFile = "cover.png";
 
+        if (beatmap.Metadata.PreviewTime < 1000)
+        {
+            beatmap.Metadata.PreviewTime *= 1000;
+        }
+
         if (storyboard != null)
             storyboard.BeatmapInfo.Metadata.BackgroundFile = beatmap.Metadata.BackgroundFile;
 
