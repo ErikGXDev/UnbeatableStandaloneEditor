@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using osu.Framework;
 using UnbeatableStandaloneEditor.Update;
 
@@ -8,6 +9,10 @@ class Program
 {
     static void Main(string[] args)
     {
+        // RAHHH I HATE LOCALIZATION
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+
         void waitForProcessToClose()
         {
             int oldProcessId = 0;
@@ -114,10 +119,16 @@ class Program
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "update_error.txt"), errorContents);
         }
 
+        // check if debug
+        var isDebug = false;
+#if DEBUG
+        isDebug = true;
+#endif
+
         using var host = Host.GetSuitableDesktopHost("unbeatable-beatmap-editor", new HostOptions()
         {
             PortableInstallation = false,
-            FriendlyGameName = "UNBEATABLE Standalone Beatmap Editor"
+            FriendlyGameName = "UNBEATABLE Standalone Beatmap Editor" + (isDebug ? " (DEBUG)" : string.Empty),
         });
         host.Run(new MainGame());
     }
