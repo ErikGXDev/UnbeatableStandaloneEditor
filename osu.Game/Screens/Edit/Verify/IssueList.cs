@@ -11,6 +11,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Game.Beatmaps;
+using osu.Game.Custom;
 using osu.Game.Graphics.UserInterfaceV2;
 using osu.Game.Overlays;
 using osu.Game.Rulesets.Edit;
@@ -86,6 +87,29 @@ namespace osu.Game.Screens.Edit.Verify
                         },
                     }
                 },
+                new FillFlowContainer()
+                {
+                    AutoSizeAxes = Axes.Both,
+                    Anchor = Anchor.BottomLeft,
+                    Origin = Anchor.BottomLeft,
+                    Direction = FillDirection.Vertical,
+                    Margin = new MarginPadding(20),
+                    Children = new Drawable[]
+                    {
+                        new PlaytimeSleepReminder() 
+                        {
+                            Anchor = Anchor.BottomLeft,
+                            Origin = Anchor.BottomLeft,
+                            Margin = new MarginPadding { Top = 5 }
+                        },
+                        new EditorBeatmapPlaytimeText() 
+                        {
+                            Anchor = Anchor.BottomLeft,
+                            Origin = Anchor.BottomLeft
+                        },
+                    },
+                    Alpha = 0.65f,
+                }
             };
         }
 

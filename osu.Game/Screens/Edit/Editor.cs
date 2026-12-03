@@ -639,6 +639,9 @@ namespace osu.Game.Screens.Edit
 
         // FIX: Make new songs open to the setup menu.
         public bool IsActuallyNewBeatmap = false;
+        
+        // FIX: editing time tracking
+        public DateTime LastPlaytimeTrackedDate = DateTime.Now;
 
         protected override void LoadComplete()
         {
@@ -830,6 +833,14 @@ namespace osu.Game.Screens.Edit
                 return false;
             }
 
+            var timeDelta = DateTime.Now - LastPlaytimeTrackedDate;
+            var beatmapSet = editorBeatmap.BeatmapInfo.BeatmapSet;
+
+            if (beatmapSet != null)
+                beatmapSet.DateRanked = (beatmapSet.DateRanked ?? DateTimeOffset.UnixEpoch).Add(timeDelta);
+            
+            LastPlaytimeTrackedDate = DateTime.Now;
+                
             // Make a backup before saving the beatmap.
             // Can be a task here because surely the Beatmap will always be defined here.
             // One might worry that using a Task in OnExiting could cause a race condition.
