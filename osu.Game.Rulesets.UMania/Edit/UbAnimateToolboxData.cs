@@ -5,7 +5,9 @@ using System.Globalization;
 using System.Linq;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Containers;
 using osu.Framework.Logging;
+using osu.Game.Graphics.UserInterface;
 using osu.Game.Graphics.UserInterfaceV2;
 using Container = osu.Framework.Graphics.Containers.Container;
 
@@ -134,7 +136,19 @@ public enum GameplayAction
     ScreenRot,
     
     [Description("Screen Zoom")]
-    ScreenZoom
+    ScreenZoom,
+    
+    [Description("Shake Intensity")]
+    ScreenShakeIntensity,
+    
+    [Description("Rotation Intensity")]
+    ScreenRotIntensity,
+    
+    [Description("Zoom Intensity")]
+    ScreenZoomIntensity,
+    
+    [Description("Note Debris")]
+    NoteDebris
 }
 
 public enum StageSceneAction
@@ -212,7 +226,11 @@ public enum UIAction
     SlideOut,
     
     Pulse,
+    
+    [Description("BG Dimming")]
+    BGDimming
 }
+
 
 public enum PulseMode
 {
@@ -339,7 +357,7 @@ public partial class UbAnimateToolboxData
                                         Show or hide UI elements by entering them here, separated by semicolons (;). Leave empty to target all.
                                         
                                         List of available UI elements:
-                                        Score, Accuracy, MaxCombo, VignetteBars, BlackBGBars, FourByThreeBars, Health, LeftJudgementLine, RightJudgementLine, MeasureBars, SpeedLines, UpNextIndicators, Reticle, Notes
+                                        Score, Accuracy, MaxCombo, VignetteBars, BlackBGBars, FourByThreeBars, Health, LeftJudgementLine, RightJudgementLine, MeasureBars, SpeedLines, UpNextIndicators, Reticle, Notes, HitEffects
                                         """;
     
     public static string SlideInOutText = """
@@ -363,11 +381,27 @@ public partial class UbAnimateToolboxData
                                          Left, LeftMiddle, Middle, RightMiddle, Right
                                          """;
     
+    public static string[] ShowHideElements = new string[]
+    {
+        "Score", "Accuracy", "MaxCombo", "VignetteBars", "BlackBGBars", "FourByThreeBars", "Health", "LeftJudgementLine", "RightJudgementLine", "MeasureBars", "SpeedLines", "UpNextIndicators", "Reticle", "Notes", "HitEffects"
+    };
+    
+    public static string[] SlideInOutElements = new string[]
+    {
+        "AllOverlayUI", "LeftJudgementLine", "RightJudgementLine", "BackgroundGradient", "HealthBar", "SpeedLines", "FourByThreeBars", "BlackBGBars"
+    };
+    
+    public static string[] BGOpacityElements = new string[]
+    {
+        "Left", "LeftMiddle", "Middle", "RightMiddle", "Right"
+    };
+    
+    
     public abstract class BaseOption
     {
         public string Label { get; protected set; } = string.Empty;
         
-        public virtual (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged = null) => (null, null);
+        public abstract (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged = null);
         
     }
 
@@ -669,6 +703,129 @@ public partial class UbAnimateToolboxData
             return (dropdown, intBindable);
         }
     }
+
+    // An option that shows a list of checkboxes, which are encoded as a semicolon-separated string
+    public class StringListOption : BaseOption<Bindable<string>>
+    {
+        
+        public string[] Elements { get; set; }
+        
+        public StringListOption(string label, string[] elements)
+        {
+            Label = label;
+            Elements = elements;
+        }
+        
+        record CheckboxInfo(string Element, BindableBool Bindable);
+
+        public override (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged = null)
+        {
+            var stringBindable = new Bindable<string>();
+            
+            var fillFlow = new FillFlowContainer()
+            {
+                Direction = FillDirection.Vertical,
+                RelativeSizeAxes = Axes.X,
+                AutoSizeAxes = Axes.Y,
+                Spacing = new osuTK.Vector2(0, 0),
+                Padding = new MarginPadding(8) { Right = 4 }
+            };
+            
+            var container = new Container()
+            {
+                RelativeSizeAxes = Axes.X,
+                AutoSizeAxes = Axes.Y,
+                Children = new Drawable[]
+                {
+                    new FormControlBackground(),
+                    fillFlow
+                }
+            };
+            
+            List<CheckboxInfo> checkboxInfos = new List<CheckboxInfo>();
+            
+            List<string> getSelectedElements()
+            {
+                var selectedElements = checkboxInfos.Where(c => c.Bindable.Value).Select(c => c.Element);
+                return selectedElements.ToList();
+            }
+            
+            void updateStringBindable()
+            {
+                stringBindable.Value = string.Join(";", getSelectedElements());
+                onValueChanged?.Invoke();
+            }
+            
+            void deselectAllExcept(string except)
+            {
+                foreach (var checkboxInfo in checkboxInfos)
+                {
+                    if (checkboxInfo.Element != except && checkboxInfo.Bindable.Value)
+                        checkboxInfo.Bindable.Value = false;
+                }
+            }
+            
+            stringBindable.BindValueChanged(v =>
+            {
+                var newSelectedElements = v.NewValue.Split(';', StringSplitOptions.RemoveEmptyEntries);
+                
+                var currentSelectedElements = getSelectedElements();
+                
+                // if the new selected elements are the same as the current selected elements, do nothing
+                if (newSelectedElements.SequenceEqual(currentSelectedElements))
+                    return;
+
+                foreach (var checkboxInfo in checkboxInfos)
+                {
+                    var shouldBeChecked = newSelectedElements.Contains(checkboxInfo.Element);
+                    if (checkboxInfo.Bindable.Value != shouldBeChecked)
+                        checkboxInfo.Bindable.Value = shouldBeChecked;
+                }
+            });
+            
+            var elements = Elements.Prepend("None").Append("All").ToArray();
+         
+            foreach (var element in elements)
+            {
+                var checkboxBindable = new BindableBool();
+                checkboxBindable.BindValueChanged(v =>
+                {
+                    if (v.NewValue)
+                    {
+                        if (element == "None" || element == "All")
+                        {
+                            deselectAllExcept(element);
+                        }
+                        else
+                        {
+                            var noneCheckbox = checkboxInfos.FirstOrDefault(c => c.Element == "None");
+                            var allCheckbox = checkboxInfos.FirstOrDefault(c => c.Element == "All");
+                            if (noneCheckbox != null && noneCheckbox.Bindable.Value)
+                                noneCheckbox.Bindable.Value = false;
+                            if (allCheckbox != null && allCheckbox.Bindable.Value)
+                                allCheckbox.Bindable.Value = false;
+                        }
+                    }
+                    updateStringBindable();
+                });
+                
+                fillFlow.Add(new OsuCheckbox(true, 27)
+                {
+                    LabelText = element,
+                    Current = new BindableBool()
+                    {
+                        BindTarget = checkboxBindable
+                    },
+                    Padding = new MarginPadding { Top = 2, Bottom = 2 }
+                });
+                
+                checkboxInfos.Add(new CheckboxInfo(element, checkboxBindable));
+            }
+            
+            
+            return (container, stringBindable);
+        }
+    }
     
     
     public record CategoryInfo(Type TypeEnum, string TypeLabel);
@@ -745,7 +902,7 @@ public partial class UbAnimateToolboxData
                 { CharacterAction.SetCharacter, [new StringOption("Character 1", "Beat", CharacterListText), new StringOption("Character 2", "Quaver", CharacterListText)] },
                 { CharacterAction.ShowAssist, [new IntCheckboxOption("Enable?", 1)] },
                 { CharacterAction.SetOpacity, [new FloatOption("Opacity", 1, 0, 1)] },
-                { CharacterAction.SetBGOpacity, [new FloatOption("Opacity", 1, 0, 1), new StringOption("Characters", "", BGOpacityHint)] }
+                { CharacterAction.SetBGOpacity, [new FloatOption("Opacity", 1, 0, 1), new StringListOption("Slots", BGOpacityElements)] }
             }
         },
         {
@@ -753,18 +910,23 @@ public partial class UbAnimateToolboxData
             {
                 { GameplayAction.ScreenShake, [new IntCheckboxOption("Enable?", 1)] },
                 { GameplayAction.ScreenRot, [new IntCheckboxOption("Enable?", 1)] },
-                { GameplayAction.ScreenZoom, [new IntCheckboxOption("Enable?", 1)] }
+                { GameplayAction.ScreenZoom, [new IntCheckboxOption("Enable?", 1)] },
+                { GameplayAction.ScreenRotIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
+                { GameplayAction.ScreenShakeIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
+                { GameplayAction.ScreenZoomIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
+                { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 0.5f, 0, 5)] }
             }
         },
         {
             CategoryType.UI, new Dictionary<Enum, List<BaseOption>>
             {
                 { UIAction.ForceLockedUI, [new IntCheckboxOption("Enable?", 1)] },
-                { UIAction.Show, [new StringOption("Elements", "", ShowHideText)] },
-                { UIAction.Hide, [new StringOption("Elements", "", ShowHideText)] },
-                { UIAction.SlideIn, [new StringOption("Elements", "", SlideInOutText)] },
-                { UIAction.SlideOut, [new StringOption("Elements", "", SlideInOutText)] },
-                { UIAction.Pulse, [new StringOption("Elements", "", SlideInOutText), new EnumStringOption<PulseMode>("Mode")] }
+                { UIAction.Show, [new StringListOption("Elements", ShowHideElements)] },
+                { UIAction.Hide, [new StringListOption("Elements", ShowHideElements)] },
+                { UIAction.SlideIn, [new StringListOption("Elements", SlideInOutElements)] },
+                { UIAction.SlideOut, [new StringListOption("Elements", SlideInOutElements)] },
+                { UIAction.Pulse, [new StringListOption("Elements", SlideInOutElements), new EnumStringOption<PulseMode>("Mode")] },
+                { UIAction.BGDimming, [new FloatOption("Amount", 0, -1, 100, 1)] }
             }
         },
         {
