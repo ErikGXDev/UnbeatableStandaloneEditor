@@ -47,7 +47,7 @@ namespace osu.Game.Rulesets.UMania.Edit
                     if (sharedTextureStore == null)
                     {
                         sharedResources = new UManiaRuleset().CreateResourceStore();
-                        sharedTextureStore = new TextureStore(renderer, host.CreateTextureLoaderStore(sharedResources), false);
+                        sharedTextureStore = new TextureStore(renderer, host.CreateTextureLoaderStore(sharedResources));
                     }
 
                     texture = sharedTextureStore.Get(iconName)!;
