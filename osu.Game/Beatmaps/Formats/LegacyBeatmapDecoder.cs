@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using JetBrains.Annotations;
 using osu.Framework.Extensions;
 using osu.Framework.Logging;
 using osu.Game.Audio;
@@ -325,6 +326,17 @@ namespace osu.Game.Beatmaps.Formats
                         bool result = int.TryParse(v, out int val);
                         return new { result, val };
                     }).Where(p => p.result).Select(p => p.val).ToArray();
+                    break;
+                
+                // Example: BookmarksPlus: 29498`test,43344`test2
+                case @"BookmarksPlus":
+                    beatmap.BookmarksPlus = pair.Value.Split(',').Select(v =>
+                    {
+                        var split = v.Split('`');
+                        int val = 0;
+                        bool result = split.Length == 2 && int.TryParse(split[0], out val);
+                        return new { result, value = val, label = split.Length == 2 ? split[1] : "" };
+                    }).Where(p => p.result).ToDictionary(p => p.value, p => p.label.Trim());
                     break;
 
                 case @"DistanceSpacing":

@@ -158,7 +158,8 @@ namespace osu.Game.Beatmaps
             var newBeatmap = new Beatmap
             {
                 BeatmapInfo = newBeatmapInfo,
-                Bookmarks = referenceWorkingBeatmap.Beatmap.Bookmarks.ToArray()
+                Bookmarks = referenceWorkingBeatmap.Beatmap.Bookmarks.ToArray(),
+                BookmarksPlus = referenceWorkingBeatmap.Beatmap.BookmarksPlus.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
             };
 
             foreach (var timingPoint in referenceWorkingBeatmap.Beatmap.ControlPointInfo.TimingPoints)

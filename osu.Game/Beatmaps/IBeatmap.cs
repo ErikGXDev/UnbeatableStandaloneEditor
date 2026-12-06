@@ -111,6 +111,9 @@ namespace osu.Game.Beatmaps
         int CountdownOffset { get; internal set; }
 
         int[] Bookmarks { get; internal set; }
+        
+        // FIX: official editor-type bookmarks with labels!
+        public Dictionary<int, string> BookmarksPlus { get; set; }
 
         int BeatmapVersion { get; }
 

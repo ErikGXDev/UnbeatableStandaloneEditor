@@ -144,6 +144,10 @@ namespace osu.Game.Beatmaps.Formats
 
             if (beatmap.Bookmarks.Length > 0)
                 writer.WriteLine(FormattableString.Invariant($"Bookmarks: {string.Join(',', beatmap.Bookmarks)}"));
+            
+            if (beatmap.BookmarksPlus.Count > 0)
+                writer.WriteLine(FormattableString.Invariant($"BookmarksPlus: {string.Join(',', beatmap.BookmarksPlus.Select(kvp => $"{kvp.Key}`{kvp.Value}"))}"));
+                
             writer.WriteLine(FormattableString.Invariant($"DistanceSpacing: {beatmap.DistanceSpacing}"));
             writer.WriteLine(FormattableString.Invariant($"BeatDivisor: {beatmap.BeatmapInfo.BeatDivisor}"));
             writer.WriteLine(FormattableString.Invariant($"GridSize: {beatmap.GridSize}"));

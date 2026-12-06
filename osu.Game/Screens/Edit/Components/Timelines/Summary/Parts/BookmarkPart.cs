@@ -1,6 +1,7 @@
 // Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Collections.Generic;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
@@ -8,6 +9,7 @@ using osu.Framework.Graphics.Cursor;
 using osu.Framework.Graphics.Pooling;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Localisation;
+using osu.Game.Beatmaps;
 using osu.Game.Extensions;
 using osu.Game.Graphics;
 using osu.Game.Screens.Edit.Components.Timelines.Summary.Visualisations;
@@ -20,6 +22,9 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
     public partial class BookmarkPart : TimelinePart
     {
         private readonly BindableList<int> bookmarks = new BindableList<int>();
+        
+        // TODO: Make bindable when making editing available in editor
+        private Dictionary<int, string> bookmarksPlus = new Dictionary<int, string>();
 
         private DrawablePool<BookmarkVisualisation> pool = null!;
 
@@ -35,6 +40,7 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
 
             bookmarks.UnbindAll();
             bookmarks.BindTo(beatmap.Bookmarks);
+            bookmarksPlus = ((IBeatmap)beatmap).BookmarksPlus;
         }
 
         protected override void LoadComplete()
@@ -44,7 +50,7 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
             {
                 Clear(disposeChildren: false);
                 foreach (int bookmark in bookmarks)
-                    Add(pool.Get(v => v.StartTime = bookmark));
+                    Add(pool.Get(v => { v.StartTime = bookmark; v.Label = bookmarksPlus.GetValueOrDefault(bookmark, "bookmark"); }));
             }, true);
         }
 
@@ -65,6 +71,20 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
                 }
             }
 
+            private string label = "bookmark";
+            
+            public string Label
+            {
+                get => label;
+                set
+                {
+                    if (label == value)
+                        return;
+
+                    label = value;
+                }
+            }
+
             [BackgroundDependencyLoader]
             private void load(OsuColour colours)
             {
@@ -81,7 +101,7 @@ namespace osu.Game.Screens.Edit.Components.Timelines.Summary.Parts
                 InternalChild = new FastCircle { RelativeSizeAxes = Axes.Both };
             }
 
-            public LocalisableString TooltipText => $"{((double)StartTime).ToEditorFormattedString()} bookmark";
+            public LocalisableString TooltipText => $"{((double)StartTime).ToEditorFormattedString()} {Label}";
         }
     }
 }

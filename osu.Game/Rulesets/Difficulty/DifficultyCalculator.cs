@@ -434,6 +434,12 @@ namespace osu.Game.Rulesets.Difficulty
                 get => baseBeatmap.Bookmarks;
                 set => baseBeatmap.Bookmarks = value;
             }
+            
+            public Dictionary<int, string> BookmarksPlus
+            {
+                get => baseBeatmap.BookmarksPlus;
+                set => baseBeatmap.BookmarksPlus = value;
+            }
 
             #endregion
         }

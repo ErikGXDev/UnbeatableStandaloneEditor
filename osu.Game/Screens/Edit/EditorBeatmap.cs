@@ -299,6 +299,12 @@ namespace osu.Game.Screens.Edit
             get => PlayableBeatmap.Bookmarks;
             set => PlayableBeatmap.Bookmarks = value;
         }
+        
+        Dictionary<int, string> IBeatmap.BookmarksPlus
+        {
+            get => PlayableBeatmap.BookmarksPlus;
+            set => PlayableBeatmap.BookmarksPlus = value;
+        }
 
         public int BeatmapVersion { get; set; }
 

@@ -87,7 +87,10 @@ namespace osu.Game.Beatmaps
             beatmap.CountdownOffset = original.CountdownOffset;
             beatmap.Bookmarks = original.Bookmarks;
             beatmap.BeatmapVersion = original.BeatmapVersion;
+            
+            // FIX: New custom properties
             beatmap.ExportOffset = original.ExportOffset;
+            beatmap.BookmarksPlus = original.BookmarksPlus.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
             return beatmap;
         }
