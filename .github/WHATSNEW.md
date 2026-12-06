@@ -1,7 +1,6 @@
 ﻿## What's new
 
-- Updated UNANIMATED integration (v0.1.30)
-  - Hide/Show/Slide UI Actions now feature a list of elements you can toggle, instead of a text box
-  - Added Screen Intensity, BG Dimming and Note Debris actions.
+- Fixed UNANIMATED's Show/Hide event not having the "Judgements" element
+- Chart bookmarks with BookmarksPlus labels are now displayed (but only editable through Edit externally for now)
 
 **Happy mapping!**
