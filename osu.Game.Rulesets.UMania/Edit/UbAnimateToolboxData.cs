@@ -914,7 +914,7 @@ public partial class UbAnimateToolboxData
                 { GameplayAction.ScreenRotIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.ScreenShakeIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.ScreenZoomIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
-                { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 0.5f, 0, 5)] }
+                { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 1f, 0, 5)] }
             }
         },
         {
