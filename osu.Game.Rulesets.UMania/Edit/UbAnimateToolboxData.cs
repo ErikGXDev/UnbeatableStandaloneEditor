@@ -383,7 +383,7 @@ public partial class UbAnimateToolboxData
     
     public static string[] ShowHideElements = new string[]
     {
-        "Score", "Accuracy", "MaxCombo", "VignetteBars", "BlackBGBars", "FourByThreeBars", "Health", "LeftJudgementLine", "RightJudgementLine", "MeasureBars", "SpeedLines", "UpNextIndicators", "Reticle", "Notes", "HitEffects"
+        "Score", "Accuracy", "MaxCombo", "VignetteBars", "BlackBGBars", "FourByThreeBars", "Health", "LeftJudgementLine", "RightJudgementLine", "MeasureBars", "SpeedLines", "UpNextIndicators", "Reticle", "Notes", "Judgements", "HitEffects"
     };
     
     public static string[] SlideInOutElements = new string[]
