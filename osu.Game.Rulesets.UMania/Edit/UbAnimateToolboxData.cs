@@ -3,13 +3,18 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Sprites;
 using osu.Framework.Logging;
 using osu.Game.Custom;
+using osu.Game.Graphics;
+using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Graphics.UserInterfaceV2;
+using osu.Game.Overlays;
 using Container = osu.Framework.Graphics.Containers.Container;
 
 namespace osu.Game.Rulesets.UMania.Edit;
@@ -728,6 +733,39 @@ public partial class UbAnimateToolboxData
             return (dropdown, intBindable);
         }
     }
+    
+    private partial class StringListSelectButton : RoundedButton
+    {
+        public StringListSelectButton()
+        {
+            HasTriangles = false;
+            Width = 35;
+            Height = 16;
+            CornerRadius = 5;
+            HasTriangles = false;
+        }
+
+        [BackgroundDependencyLoader]
+        private void load(OverlayColourProvider colourProvider)
+        {
+            BackgroundColour = colourProvider.Background3;
+        }
+
+        protected override void LoadComplete()
+        {
+            base.LoadComplete();
+
+            Content.CornerRadius = 3;
+        }
+        
+        protected override SpriteText CreateText() => new OsuSpriteText
+        {
+            Depth = -1,
+            Origin = Anchor.Centre,
+            Anchor = Anchor.Centre,
+            Font = OsuFont.GetFont(weight: FontWeight.Regular, size: 12),
+        };
+    }
 
     // An option that shows a list of checkboxes, which are encoded as a semicolon-separated string
     public class StringListOption : BaseOption<Bindable<string>>
@@ -780,6 +818,16 @@ public partial class UbAnimateToolboxData
                     Margin = new MarginPadding() { Bottom = 4 }
                 });
             }
+
+            var smallButtonFlow = new FillFlowContainer()
+            {
+                Direction = FillDirection.Horizontal,
+                AutoSizeAxes = Axes.Both,
+                Spacing = new osuTK.Vector2(4, 0),
+                Margin = new MarginPadding() { Bottom = 4 }
+            };
+            
+            
             
             List<CheckboxInfo> checkboxInfos = new List<CheckboxInfo>();
             
@@ -795,12 +843,21 @@ public partial class UbAnimateToolboxData
                 onValueChanged?.Invoke();
             }
             
-            void deselectAllExcept(string except)
+            void deselectAll()
             {
                 foreach (var checkboxInfo in checkboxInfos)
                 {
-                    if (checkboxInfo.Element != except && checkboxInfo.Bindable.Value)
+                    if (checkboxInfo.Bindable.Value)
                         checkboxInfo.Bindable.Value = false;
+                }
+            }
+            
+            void selectAll()
+            {
+                foreach (var checkboxInfo in checkboxInfos)
+                {
+                    if (!checkboxInfo.Bindable.Value)
+                        checkboxInfo.Bindable.Value = true;
                 }
             }
             
@@ -822,29 +879,36 @@ public partial class UbAnimateToolboxData
                 }
             });
             
-            var elements = Elements.Prepend("None").Append("All").ToArray();
+            smallButtonFlow.Add(new StringListSelectButton()
+            {
+         
+                Text = "All",
+                Action = () =>
+                {
+                    selectAll();
+                }
+            });
+            
+            smallButtonFlow.Add(new StringListSelectButton()
+            {
+               
+                Text = "None",
+                Action = () =>
+                {
+                    deselectAll();
+                }
+            });
+            
+            
+            
+            
+            var elements = Elements.ToArray();
          
             foreach (var element in elements)
             {
                 var checkboxBindable = new BindableBool();
                 checkboxBindable.BindValueChanged(v =>
                 {
-                    if (v.NewValue)
-                    {
-                        if (element == "None" || element == "All")
-                        {
-                            deselectAllExcept(element);
-                        }
-                        else
-                        {
-                            var noneCheckbox = checkboxInfos.FirstOrDefault(c => c.Element == "None");
-                            var allCheckbox = checkboxInfos.FirstOrDefault(c => c.Element == "All");
-                            if (noneCheckbox != null && noneCheckbox.Bindable.Value)
-                                noneCheckbox.Bindable.Value = false;
-                            if (allCheckbox != null && allCheckbox.Bindable.Value)
-                                allCheckbox.Bindable.Value = false;
-                        }
-                    }
                     updateStringBindable();
                 });
                 
@@ -861,6 +925,12 @@ public partial class UbAnimateToolboxData
                 checkboxInfos.Add(new CheckboxInfo(element, checkboxBindable));
             }
             
+            fillFlow.Add(smallButtonFlow.With(d =>
+            {
+                d.Origin = Anchor.TopLeft;
+                d.Anchor = Anchor.TopLeft;
+                d.Margin = new MarginPadding() { Top = 4, Right = 4 };
+            }));
             
             return (container, stringBindable);
         }
