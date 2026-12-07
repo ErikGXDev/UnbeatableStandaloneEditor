@@ -42,6 +42,9 @@ public enum UnanimatedAction
     [Description("Custom Countdown")]
     CustomCountdown,
     
+    [Description("Disable mouse movement")]
+    DisableMouseMovement,
+    
     [Description("Use old units (pre-0.1.14)")]
     LegacyCameraUnits,
     
@@ -148,7 +151,10 @@ public enum GameplayAction
     ScreenZoomIntensity,
     
     [Description("Note Debris")]
-    NoteDebris
+    NoteDebris,
+    
+    [Description("Note Colours")]
+    NoteColours
 }
 
 public enum StageSceneAction
@@ -328,6 +334,14 @@ public enum AspectRatioMode
     Stretch
 }
 
+/*
+ Yeah
+public enum GameAction
+{
+    [Description("Crash...")]
+    Crash,
+    Freeze
+}*/
 
 
 public partial class UbAnimateToolboxData
@@ -394,6 +408,16 @@ public partial class UbAnimateToolboxData
     public static string[] BGOpacityElements = new string[]
     {
         "Left", "LeftMiddle", "Middle", "RightMiddle", "Right"
+    };
+
+    public static string[] NoteColoursNoteTypes = new string[]
+    {
+        "Normal", "Double", "Spike", "Pink"
+    };
+    
+    public static string[] NoteColoursLanes = new string[]
+    {
+        "LowLeft", "MidLeft", "TopLeft", "LowRight", "MidRight", "TopRight"
     };
     
     
@@ -839,6 +863,7 @@ public partial class UbAnimateToolboxData
                 { UnanimatedAction.ShowBackgroundVideo, [] },
                 { UnanimatedAction.DisableCountdown, [] },
                 { UnanimatedAction.CustomCountdown, [new FloatOption("Lead In Time", 750, 0, 10000, 1), new FloatOption("Beat Length (60000/bpm)", 500, 0, 60000, 0.01f), new StringOption("Beats", "", CountdownBeatsText)]},
+                { UnanimatedAction.DisableMouseMovement, [] },
                 { UnanimatedAction.LegacyCameraUnits, [] },
             }
         },
@@ -914,7 +939,8 @@ public partial class UbAnimateToolboxData
                 { GameplayAction.ScreenRotIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.ScreenShakeIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.ScreenZoomIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
-                { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 1f, 0, 5)] }
+                { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 1f, 1, 5)] },
+                { GameplayAction.NoteColours, [new StringListOption("Note Types", NoteColoursNoteTypes), new StringListOption("Lanes", NoteColoursLanes), new StringOption("Hex Colour", "")]},
             }
         },
         {
