@@ -7,6 +7,7 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Logging;
+using osu.Game.Custom;
 using osu.Game.Graphics.UserInterface;
 using osu.Game.Graphics.UserInterfaceV2;
 using Container = osu.Framework.Graphics.Containers.Container;
@@ -733,11 +734,14 @@ public partial class UbAnimateToolboxData
     {
         
         public string[] Elements { get; set; }
+
+        public bool ShowHeader = false;
         
-        public StringListOption(string label, string[] elements)
+        public StringListOption(string label, string[] elements, bool showHeader = true)
         {
             Label = label;
             Elements = elements;
+            ShowHeader = showHeader;
         }
         
         record CheckboxInfo(string Element, BindableBool Bindable);
@@ -765,6 +769,17 @@ public partial class UbAnimateToolboxData
                     fillFlow
                 }
             };
+
+            if (ShowHeader)
+            {
+                fillFlow.Add(new FormFieldCaption()
+                {
+                    Caption = Label,
+                    Anchor = Anchor.TopLeft,
+                    Origin = Anchor.TopLeft,
+                    Margin = new MarginPadding() { Bottom = 4 }
+                });
+            }
             
             List<CheckboxInfo> checkboxInfos = new List<CheckboxInfo>();
             
@@ -848,6 +863,32 @@ public partial class UbAnimateToolboxData
             
             
             return (container, stringBindable);
+        }
+    }
+    
+    public class ColourOption : BaseOption<Bindable<string>>
+    {
+        public string DefaultValue { get; set; }
+        
+        public ColourOption(string label, string defaultValue)
+        {
+            Label = label;
+            DefaultValue = defaultValue;
+        }
+        
+        public override (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged)
+        {
+            var bindable = new Bindable<string>(DefaultValue);
+            
+            bindable.BindValueChanged(v => onValueChanged?.Invoke());
+
+            var colorPicker = new FormColourInput()
+            {
+                Current = bindable,
+                Caption = Label
+            };
+            
+            return (colorPicker, bindable);
         }
     }
     
@@ -940,7 +981,7 @@ public partial class UbAnimateToolboxData
                 { GameplayAction.ScreenShakeIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.ScreenZoomIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 1f, 1, 5)] },
-                { GameplayAction.NoteColours, [new StringListOption("Note Types", NoteColoursNoteTypes), new StringListOption("Lanes", NoteColoursLanes), new StringOption("Hex Colour", "")]},
+                { GameplayAction.NoteColours, [new StringListOption("Note Types", NoteColoursNoteTypes), new StringListOption("Lanes", NoteColoursLanes), new ColourOption("Hex Colour", "#ffffff")]},
             }
         },
         {

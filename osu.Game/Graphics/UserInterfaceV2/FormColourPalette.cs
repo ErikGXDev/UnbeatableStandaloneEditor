@@ -213,7 +213,8 @@ namespace osu.Game.Graphics.UserInterfaceV2
             }
         }
 
-        private partial class ColourPickerPopover : OsuPopover, IHasCurrentValue<Colour4>
+        // FIX: Make public
+        public partial class ColourPickerPopover : OsuPopover, IHasCurrentValue<Colour4>
         {
             public Bindable<Colour4> Current
             {
