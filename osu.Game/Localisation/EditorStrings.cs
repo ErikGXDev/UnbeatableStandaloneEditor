@@ -280,9 +280,9 @@ namespace osu.Game.Localisation
         public static LocalisableString PlayFromStart => new TranslatableString(getKey(@"play_from_start"), @"Play from track start");
 
         /// <summary>
-        /// "Toggle pause"
+        /// "Play/Pause track"
         /// </summary>
-        public static LocalisableString TogglePause => new TranslatableString(getKey(@"toggle_pause"), @"Toggle pause");
+        public static LocalisableString TogglePause => new TranslatableString(getKey(@"toggle_pause"), @"Play/Pause track");
 
         /// <summary>
         /// "Seek to last object / track end"
