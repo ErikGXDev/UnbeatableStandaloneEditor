@@ -250,7 +250,7 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
                         }
                         else
                         {
-                            Logger.Log("[UNANIMATED] Parameter type mismatch for index " + i);
+                            Logger.Log($"[UNANIMATED] Parameter type mismatch for index {i} in category {category} and event type {eventType}. Expected: {valueProperty.PropertyType.Name}, Got: {(parameterType?.Name ?? "null")}");
                         }
                     }
                 }
@@ -258,8 +258,6 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
 
             if (hasIntOption)
             {
-
-
                 FormCheckBox checkbox;
                 
                 parameterContainer.Add(checkbox = new FormCheckBox()
