@@ -463,7 +463,7 @@ public partial class UbAnimateToolboxData
         public override (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged)
         {
             var finalFloatBindable = new BindableFloat() { Default = DefaultValue, Precision = Precision };
-            finalFloatBindable.BindValueChanged(v => { onValueChanged?.Invoke(); Logger.Log("Yeah"); });
+            finalFloatBindable.BindValueChanged(v => { onValueChanged?.Invoke(); });
             
             var sliderBindable = new BindableFloat() { MinValue = Min, MaxValue = Max, Default = DefaultValue, Precision = Precision };
             var boxBindable = new Bindable<string>() { Default = DefaultValue.ToString(CultureInfo.InvariantCulture) };
