@@ -463,10 +463,13 @@ public partial class UbAnimateToolboxData
         public override (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged)
         {
             var finalFloatBindable = new BindableFloat() { Default = DefaultValue, Precision = Precision };
-            finalFloatBindable.BindValueChanged(v => onValueChanged?.Invoke());
+            finalFloatBindable.BindValueChanged(v => { onValueChanged?.Invoke(); Logger.Log("Yeah"); });
             
             var sliderBindable = new BindableFloat() { MinValue = Min, MaxValue = Max, Default = DefaultValue, Precision = Precision };
             var boxBindable = new Bindable<string>() { Default = DefaultValue.ToString(CultureInfo.InvariantCulture) };
+            
+            var boxMidBindable = new Bindable<string>() { Default = DefaultValue.ToString(CultureInfo.InvariantCulture) };
+            boxBindable.CopyTo(boxMidBindable);
             
             var slider = new FormSliderBar<float>()
             {
@@ -474,6 +477,7 @@ public partial class UbAnimateToolboxData
                 Caption = Label,
                 Current = sliderBindable,
                 KeyboardStep = 1,
+                TransferValueOnCommit = true
             };
             
             boxBindable.BindValueChanged(v =>
@@ -485,6 +489,9 @@ public partial class UbAnimateToolboxData
                 
                 if (finalFloatBindable.Value != newFloat)
                     finalFloatBindable.Value = newFloat;
+                
+                if (boxMidBindable.Value != v.NewValue)
+                    boxMidBindable.Value = v.NewValue;
             }, true);
             
             sliderBindable.BindValueChanged(v =>
@@ -505,11 +512,23 @@ public partial class UbAnimateToolboxData
                     boxBindable.Value = v.NewValue.ToString(CultureInfo.InvariantCulture);
             });
             
+            
             var numberBox = new FormNumberBox(allowDecimals: Precision < 1)
             {
                 Alpha = 0,
                 Caption = Label,
-                Current = boxBindable
+                Current = boxMidBindable,
+            };
+            
+            numberBox.OnCommit += (_, _) =>
+            {
+                var newFloat = float.TryParse(boxMidBindable.Value, CultureInfo.InvariantCulture, out var parsed) ? parsed : sliderBindable.Value;
+                
+                if (sliderBindable.Value != newFloat)
+                    sliderBindable.Value = newFloat;
+                
+                if (finalFloatBindable.Value != newFloat)
+                    finalFloatBindable.Value = newFloat;
             };
             
             var container = new Container()
@@ -579,14 +598,16 @@ public partial class UbAnimateToolboxData
         {
             var bindable = new Bindable<string>(DefaultValue);
             
-            bindable.BindValueChanged(v => onValueChanged?.Invoke());
+            //bindable.BindValueChanged(v => onValueChanged?.Invoke());
             
             var textBox = new FormTextBox()
             {
                 Caption = Label,
                 Current = bindable,
-                HintText = HintText
+                HintText = HintText,
             };
+            
+            textBox.OnCommit += (_,_) => onValueChanged?.Invoke();
             
             return (textBox, bindable);
         }
@@ -613,7 +634,8 @@ public partial class UbAnimateToolboxData
                 var newInt = v.NewValue ? 1 : 0;
                 if (bindable.Value != newInt)
                     bindable.Value = newInt;
-                onValueChanged?.Invoke();
+                else
+                    onValueChanged?.Invoke();
             });
             
             bindable.BindValueChanged(v =>
@@ -621,7 +643,8 @@ public partial class UbAnimateToolboxData
                 var newBool = v.NewValue == 1 ? true : false;
                 if (boolBindable.Value != newBool)
                     boolBindable.Value = newBool;
-                onValueChanged?.Invoke();
+                else
+                    onValueChanged?.Invoke();
             });
             
             var checkbox = new FormCheckBox()
