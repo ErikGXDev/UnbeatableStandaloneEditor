@@ -1059,7 +1059,7 @@ public partial class UbAnimateToolboxData
                         new EnumStringOption<CustomModifier>("Modifier")
                     ]
                 },
-                { CameraAction.EaseTime, [new FloatOption("Time (ms)", 0, 0, 5000, 1f)] },
+                { CameraAction.EaseTime, [new FloatOption("Time (ms)", 750, 0, 5000, 1f)] },
                 { CameraAction.EaseMode, [new EnumStringOption<CameraEasing>("Easing")] },
                 { CameraAction.FOVTarget, [new FloatOption("Target (Degrees)", 60, 1, 180)] },
                 { CameraAction.FOVOffset, [new FloatOption("Offset (Degrees)", 0, -180, 180), new IntCheckboxOption("Reversed?", 0)] }
