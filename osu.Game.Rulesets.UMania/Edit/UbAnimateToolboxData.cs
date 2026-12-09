@@ -160,7 +160,10 @@ public enum GameplayAction
     NoteDebris,
     
     [Description("Note Colours")]
-    NoteColours
+    NoteColours,
+    
+    [Description("Note In Range Colour")]
+    NoteInRangeColour
 }
 
 public enum StageSceneAction
@@ -978,7 +981,8 @@ public partial class UbAnimateToolboxData
             var colorPicker = new FormColourInput()
             {
                 Current = bindable,
-                Caption = Label
+                Caption = Label,
+                HintText = "Click the coloured box to open a color picker.\nType 'Reset' to use the default color.",
             };
             
             return (colorPicker, bindable);
@@ -1075,6 +1079,7 @@ public partial class UbAnimateToolboxData
                 { GameplayAction.ScreenZoomIntensity, [new FloatOption("Intensity", 1, -10, 10)] },
                 { GameplayAction.NoteDebris, [new IntCheckboxOption("Fade Out?", 0), new FloatOption("Disappear Time (s)", 1f, 1, 5)] },
                 { GameplayAction.NoteColours, [new StringListOption("Note Types", NoteColoursNoteTypes), new StringListOption("Lanes", NoteColoursLanes), new ColourOption("Hex Colour", "#ffffff")]},
+                { GameplayAction.NoteInRangeColour, [new ColourOption("Hex Colour", "#ffffff")] }
             }
         },
         {
