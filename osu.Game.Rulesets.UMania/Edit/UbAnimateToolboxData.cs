@@ -242,6 +242,12 @@ public enum UIAction
     
     Pulse,
     
+    [Description("Position Offset")]
+    PositionOffset,
+    
+    [Description("Rotation Offset")]
+    RotationOffset,
+    
     [Description("BG Dimming")]
     BGDimming
 }
@@ -276,6 +282,7 @@ public enum CameraPoint
 public enum CameraEasing
 {
     Linear = 1,
+    BaseGame,
     InSine,
     OutSine,
     InOutSine,
@@ -1091,6 +1098,16 @@ public partial class UbAnimateToolboxData
                 { UIAction.SlideIn, [new StringListOption("Elements", SlideInOutElements)] },
                 { UIAction.SlideOut, [new StringListOption("Elements", SlideInOutElements)] },
                 { UIAction.Pulse, [new StringListOption("Elements", SlideInOutElements), new EnumStringOption<PulseMode>("Mode")] },
+                { UIAction.PositionOffset, [
+                    new FloatOption("X", 0, -10, 10), 
+                    new FloatOption("Y", 0, -10, 10), 
+                    new FloatOption("Z", 0, -10, 10)
+                ] },
+                { UIAction.RotationOffset, [
+                    new FloatOption("X", 0, -360, 360),
+                    new FloatOption("Y", 0, -360, 360),
+                    new FloatOption("Z", 0, -360, 360),
+                ] },
                 { UIAction.BGDimming, [new FloatOption("Amount", 0, -1, 100, 1)] }
             }
         },
