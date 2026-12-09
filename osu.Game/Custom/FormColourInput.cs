@@ -67,7 +67,7 @@ public partial class FormColourInput : FormTextBox, IHasPopover
         
         Current.BindValueChanged(color =>
         {
-            if (color.NewValue.Length > 7)
+            if (color.NewValue.Length > 9)
                 return;
             
             if (writeLock || !Colour4.TryParseHex(color.NewValue, out var parsed))
