@@ -324,7 +324,25 @@ public enum CountdownAction
     Count,
     Tick,
     Display,
-    Text
+    Text,
+    Font,
+    [Description("Rotation Offset")]
+    RotationOffset,
+    [Description("Rotation Target")]
+    RotationTarget,
+}
+
+public enum CountdownFontSelection
+{
+    LiberationSans,
+    Mostwasted,
+    PermanentMarker,
+    LondrinaSolid,
+    NikkyouSans,
+    RubikMonoOne,
+    ZCOOLKuaiLe,
+    MochiyPopOne,
+    Jua
 }
 
 public enum BackgroundVideoAction
@@ -410,6 +428,15 @@ public partial class UbAnimateToolboxData
                                          List of available characters:
                                          Left, LeftMiddle, Middle, RightMiddle, Right
                                          """;
+
+    public static string FontHint = """
+                                    Enter the font name to use for the countdown text.
+
+                                    List of available fonts:
+                                    LiberationSans, Mostwasted, PermanentMarker, LondrinaSolid, NikkyouSans, RubikMonoOne, ZCOOLKuaiLe, MochiyPopOne, Jua
+
+                                    (The default Countdown font is "Mostwasted")
+                                    """;
     
     public static string[] ShowHideElements = new string[]
     {
@@ -1124,7 +1151,10 @@ public partial class UbAnimateToolboxData
                 { CountdownAction.Count, [new FloatOption("Number", 1, -1, 4, 1f )] },
                 { CountdownAction.Tick, [] },
                 { CountdownAction.Display, [new FloatOption("Number", 1, -1, 4, 1f )] },
-                { CountdownAction.Text, [new StringOption("Message", "")] }
+                { CountdownAction.Text, [new StringOption("Message", "")] },
+                { CountdownAction.Font, [new EnumStringOption<CountdownFontSelection>("Font")] },
+                { CountdownAction.RotationOffset, [new FloatOption("Degrees", 0, -360, 360)] },
+                { CountdownAction.RotationTarget, [new FloatOption("Degrees", 0, -360, 360)] }
             }
         },
         {
