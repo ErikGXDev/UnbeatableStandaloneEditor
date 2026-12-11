@@ -283,6 +283,7 @@ public enum CameraEasing
 {
     Linear = 1,
     BaseGame,
+    CubicBezier,
     InSine,
     OutSine,
     InOutSine,
@@ -463,13 +464,28 @@ public partial class UbAnimateToolboxData
         "LowLeft", "MidLeft", "TopLeft", "LowRight", "MidRight", "TopRight"
     };
     
+    public interface IOption {}
     
-    public abstract class BaseOption
+    public abstract class BaseOption : IOption
     {
         public string Label { get; protected set; } = string.Empty;
         
         public abstract (Drawable, IBindable) CreateDrawableAndBindable(Action? onValueChanged = null);
         
+    }
+
+    public class ConditionalOption : IOption
+    {
+        public int TargetIndex { get; set; }
+        public object TargetValue { get; set; }
+        public List<BaseOption> Options { get; set; }
+        
+        public ConditionalOption(int targetIndex, object targetValue, List<BaseOption> options)
+        {
+            TargetIndex = targetIndex;
+            TargetValue = targetValue;
+            Options = options;
+        }
     }
 
     public abstract class BaseOption<TBindable> : BaseOption where TBindable : IBindable
@@ -1024,12 +1040,13 @@ public partial class UbAnimateToolboxData
     }
     
     
+    
     public record CategoryInfo(Type TypeEnum, string TypeLabel);
     
-    public static readonly Dictionary<CategoryType, Dictionary<Enum, List<BaseOption>>> CategoryOptions = new()
+    public static readonly Dictionary<CategoryType, Dictionary<Enum, List<IOption>>> CategoryOptions = new()
     {
         {
-            CategoryType.UNANIMATED, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.UNANIMATED, new Dictionary<Enum, List<IOption>>
             {
                 { UnanimatedAction.DefaultStageScene, [new EnumStringOption<StageSceneAction>("Stage")] },
                 { UnanimatedAction.ShowBackgroundVideo, [] },
@@ -1040,7 +1057,7 @@ public partial class UbAnimateToolboxData
             }
         },
         {
-            CategoryType.Camera, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.Camera, new Dictionary<Enum, List<IOption>>
             {
                 { CameraAction.Reset, [new IntCheckboxOption("Position Only?", 0)] },
                 { CameraAction.CameraTarget, [new EnumStringOption<CameraPoint>("Camera Point")] },
@@ -1087,15 +1104,27 @@ public partial class UbAnimateToolboxData
                     ]
                 },
                 { CameraAction.EaseTime, [new FloatOption("Time (ms)", 750, 0, 5000, 1f)] },
-                { CameraAction.EaseMode, [new EnumStringOption<CameraEasing>("Easing")] },
+                {
+                    CameraAction.EaseMode,
+                    [
+                        new EnumStringOption<CameraEasing>("Easing"),
+                        new ConditionalOption(0, nameof(CameraEasing.CubicBezier),
+                        [
+                            new FloatOption("X1", 0.25f, 0, 2),
+                            new FloatOption("Y1", 0.1f, 0, 2),
+                            new FloatOption("X2", 0.25f, 0, 2),
+                            new FloatOption("Y2", 1, 0, 2)
+                        ])
+                    ]
+                },
                 { CameraAction.FOVTarget, [new FloatOption("Target (Degrees)", 60, 1, 180)] },
                 { CameraAction.FOVOffset, [new FloatOption("Offset (Degrees)", 0, -180, 180), new IntCheckboxOption("Reversed?", 0)] }
             }
         },
         {
-            CategoryType.Character, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.Character, new Dictionary<Enum, List<IOption>>
             {
-                { CharacterAction.Reset, new List<BaseOption>() },
+                { CharacterAction.Reset, [] },
                 { CharacterAction.SetCharacter, [new StringOption("Character 1", "Beat", CharacterListText), new StringOption("Character 2", "Quaver", CharacterListText)] },
                 { CharacterAction.ShowAssist, [new IntCheckboxOption("Enable?", 1)] },
                 { CharacterAction.SetOpacity, [new FloatOption("Opacity", 1, 0, 1)] },
@@ -1103,7 +1132,7 @@ public partial class UbAnimateToolboxData
             }
         },
         {
-            CategoryType.Gameplay, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.Gameplay, new Dictionary<Enum, List<IOption>>
             {
                 { GameplayAction.ScreenShake, [new IntCheckboxOption("Enable?", 1)] },
                 { GameplayAction.ScreenRot, [new IntCheckboxOption("Enable?", 1)] },
@@ -1117,7 +1146,7 @@ public partial class UbAnimateToolboxData
             }
         },
         {
-            CategoryType.UI, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.UI, new Dictionary<Enum, List<IOption>>
             {
                 { UIAction.ForceLockedUI, [new IntCheckboxOption("Enable?", 1)] },
                 { UIAction.Show, [new StringListOption("Elements", ShowHideElements)] },
@@ -1139,14 +1168,14 @@ public partial class UbAnimateToolboxData
             }
         },
         {
-            CategoryType.Visuals, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.Visuals, new Dictionary<Enum, List<IOption>>
             {
                 { VisualsAction.TimeAndWeather, [new EnumStringOption<WeatherOption>("Weather")] },
                 { VisualsAction.CloudRotation, [new FloatOption("Degrees", 0, -720, 720)] }
             }
         },
         {
-            CategoryType.Countdown, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.Countdown, new Dictionary<Enum, List<IOption>>
             {
                 { CountdownAction.Count, [new FloatOption("Number", 1, -1, 4, 1f )] },
                 { CountdownAction.Tick, [] },
@@ -1158,7 +1187,7 @@ public partial class UbAnimateToolboxData
             }
         },
         {
-            CategoryType.BackgroundVideo, new Dictionary<Enum, List<BaseOption>>
+            CategoryType.BackgroundVideo, new Dictionary<Enum, List<IOption>>
             {
                 { BackgroundVideoAction.Show, [] },
                 { BackgroundVideoAction.Hide, [] },
