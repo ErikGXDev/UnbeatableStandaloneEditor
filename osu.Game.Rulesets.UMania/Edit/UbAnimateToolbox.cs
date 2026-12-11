@@ -284,6 +284,8 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
         {
             var hasIntOption = false;
             var parameterIndex = 0;
+            
+            // Options loop
             foreach (var option in options)
             {
                 if (option is UbAnimateToolboxData.FloatOption intOption)
@@ -307,7 +309,7 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
                     
                     if (targetIndex < 0 || targetIndex >= bindables.Count)
                     {
-                        Logger.Log($"[UNANIMATED] Invalid target index {targetIndex} for conditional option. Skipping.");
+                        Logger.Log($"[UNANIMATED] Invalid target index {targetIndex} for conditional option.");
                         continue;
                     }
                     
@@ -317,10 +319,25 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
 
                     foreach (var childOption in conditionalOption.Options)
                     {
+                        // Basically reimplementing the outer if statement...
+                        if (childOption is UbAnimateToolboxData.DecorativeOption decorativeChildOption)
+                        {
+                            var decorativeDrawable = decorativeChildOption.CreateDrawable();
+                            parameterContainer.Add(decorativeDrawable);
+                            conditionalChildOptions.Add((decorativeDrawable, new Bindable<object>())); // dummy bindable because me stupid
+                            continue;
+                        }
+                        
+                        if (childOption is not UbAnimateToolboxData.BaseOption baseChildOption)
+                        {
+                            Logger.Log($"[UNANIMATED] Invalid child option type {childOption.GetType().Name} for conditional option.");
+                            continue;
+                        }
+                        
                         var parameterValue = conditionMet && parameters != null && parameterIndex < parameters.Length
                             ? parameters[parameterIndex]
                             : null;
-                        var conditionalOptionPair = addBaseOption(childOption, parameterValue);
+                        var conditionalOptionPair = addBaseOption(baseChildOption, parameterValue);
                         conditionalChildOptions.Add(conditionalOptionPair);
                         // note: only increment parameterIndex if the condition is met, otherwise it skips this parameter
                         // (for example if there are other options after this conditional option)
@@ -330,6 +347,9 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
 
                     conditionalGroups.Add((targetBindable, conditionalOption.TargetValue, conditionalChildOptions.ToArray()));
 
+                } else if (option is UbAnimateToolboxData.DecorativeOption decorativeOption)
+                {
+                    parameterContainer.Add(decorativeOption.CreateDrawable());
                 }
             }
 

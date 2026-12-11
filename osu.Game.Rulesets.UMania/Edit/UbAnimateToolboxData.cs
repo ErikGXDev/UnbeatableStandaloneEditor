@@ -7,6 +7,7 @@ using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Logging;
 using osu.Game.Custom;
@@ -479,13 +480,55 @@ public partial class UbAnimateToolboxData
     {
         public int TargetIndex { get; set; }
         public object TargetValue { get; set; }
-        public List<BaseOption> Options { get; set; }
+        public List<IOption> Options { get; set; }
         
-        public ConditionalOption(int targetIndex, object targetValue, List<BaseOption> options)
+        public ConditionalOption(int targetIndex, object targetValue, List<IOption> options)
         {
             TargetIndex = targetIndex;
             TargetValue = targetValue;
             Options = options;
+        }
+    }
+    
+    public partial class DecorativeOption : IOption
+    {
+        public Func<Drawable> CreateDrawable { get; set; }
+        
+        public DecorativeOption(Func<Drawable> createDrawable)
+        {
+            CreateDrawable = createDrawable;
+        }
+        
+        
+    }
+
+    public partial class LinkDecoration : Container
+    {
+        private string url;
+        private string text;
+        public LinkDecoration(string url, string text)
+        {
+            this.url = url;
+            this.text = text;
+            AutoSizeAxes = Axes.Y;
+            RelativeSizeAxes = Axes.X;
+        }
+
+        [BackgroundDependencyLoader]
+        private void load(OverlayColourProvider colourProvider)
+        {
+            Child = new RoundedButton()
+            {
+                HasTriangles = false,
+                Text = text,
+                Action = () => BrowserUtil.OpenUrl(url),
+                BackgroundColour = colourProvider.Background5,
+                Height = 30,
+                Width = 160,
+                Scale = new osuTK.Vector2(0.75f),
+                Anchor = Anchor.Centre,
+                Origin = Anchor.Centre
+            };
         }
     }
 
@@ -1080,7 +1123,7 @@ public partial class UbAnimateToolboxData
                         new FloatOption("X", 0, -10, 10, 0.01f, new float[] { -5.5f, -1.9f, -1.0f, 0, 1.0f, 1.9f, 5.5f }),
                         new FloatOption("Y", 0, -10, 10, 0.01f, new float[] { 2.0f, 3.5f, 5 }),
                         new FloatOption("Z", 0, -10, 10, 0.01f, new float[] { -6.0f, -8.0f, -8.5f }),
-                        new EnumStringOption<CustomModifier>("Modifier")
+                        new EnumStringOption<CustomModifier>("Modifier"),
                     ]
                 },
                 {
@@ -1120,7 +1163,8 @@ public partial class UbAnimateToolboxData
                             new FloatOption("X1", 0.25f, 0, 2),
                             new FloatOption("Y1", 0.1f, 0, 2),
                             new FloatOption("X2", 0.25f, 0, 2),
-                            new FloatOption("Y2", 1, 0, 2)
+                            new FloatOption("Y2", 1, 0, 2),
+                            new DecorativeOption(() => new LinkDecoration("https://www.desmos.com/calculator/pqykqzqxp2", "Open desmos guide")),
                         ])
                     ]
                 },
