@@ -27,6 +27,7 @@ public enum CategoryType
     Gameplay,
     [Description("Stage Switch")]
     StageScene,
+    [Description("Weather Visuals")]
     Visuals,
     UI,
     Countdown,
@@ -939,6 +940,12 @@ public partial class UbAnimateToolboxData
             
             stringBindable.BindValueChanged(v =>
             {
+                if (v.NewValue == "All")
+                {
+                    selectAll();
+                    return;
+                }
+                
                 var newSelectedElements = v.NewValue.Split(';', StringSplitOptions.RemoveEmptyEntries);
                 
                 var currentSelectedElements = getSelectedElements();
