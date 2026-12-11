@@ -1,6 +1,11 @@
 ﻿## What's new
 
-- Fixed UNANIMATED's Show/Hide event not having the "Judgements" element
-- Chart bookmarks with BookmarksPlus labels are now displayed (but only editable through Edit externally for now)
+- Updated UNANIMATED integration (v0.1.33), which includes:
+    - Note Color related actions, with a color picker
+    - CubicBezier and BaseGame easing
+    - Redesign of the item list for UI Hide/Show and more
+    - Countdown Font and Rotation
+    - UI Position and Rotation
+    - Renamed "Visuals" to "Weather Visuals" for now
 
 **Happy mapping!**
