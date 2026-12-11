@@ -40,14 +40,17 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
     
     private UbAnimateToolboxData.BaseOption<BindableInt> currentOption;
     
+    // General list of all bindables from all options
     private readonly List<IBindable> bindables = new List<IBindable>();
+    // list of "conditional groups" that contains a target, a target value it should have, and a list of options that should be shown if the target has the target value
+    private readonly List<(IBindable Target, object TargetValue, (Drawable Drawable, IBindable Bindable)[] Options)> conditionalGroups = new();
         
     private FormEnumDropdown<CategoryType> categoryDropdown = null!;
     private Drawable typeDropdown = null!;
     
     private Container typeContainer = null!;
     private FillFlowContainer parameterContainer = null!;
-    
+
     private readonly BindableBool active = new BindableBool(false);
     private UbNoteBuilder noteBuilder = new UbNoteBuilder(new HitObject());
 
@@ -143,10 +146,29 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
         // Store category, type, and parameters as a string concatenated with |
         var encoded = $"{eventCategorySlider.Value}|{eventTypeString}";
 
-        if (bindables.Count > 0)
+        // Filter bindables if they belong to a conditional group and the condition is not emt
+        var parameterValues = new List<string>();
+        foreach (var bindable in bindables)
         {
-            encoded += $"|{string.Join("|", bindables.Select(b => b.GetType().GetProperty("Value")?.GetValue(b)?.ToString() ?? ""))}";
+            var includeBindable = true;
+            foreach (var group in conditionalGroups)
+            {
+                var belongsToGroup = group.Options.Any(option => ReferenceEquals(option.Bindable, bindable));
+                var conditionMet = Equals(getIBindableValue(group.Target), group.TargetValue);
+
+                if (belongsToGroup && !conditionMet)
+                {
+                    includeBindable = false;
+                    break;
+                }
+            }
+
+            if (includeBindable)
+                parameterValues.Add(getIBindableValue(bindable)?.ToString() ?? "");
         }
+
+        if (parameterValues.Count > 0)
+            encoded += $"|{string.Join("|", parameterValues)}";
         
         noteBuilder.SetFileHitSampleData(encoded);
     }
@@ -200,11 +222,19 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
         
         refreshParameters();
     }
+    
+    // because things would have been too easy if we could just use bindable.Value directly
+    private object? getIBindableValue(IBindable bindable)
+    {
+        var valueProperty = bindable.GetType().GetProperty("Value");
+        return valueProperty?.GetValue(bindable);
+    }
 
     private void refreshParameters(object[]? parameters = null)
     {
         parameterContainer.Clear();
         bindables.Clear();
+        conditionalGroups.Clear();
         
         markerHintText.Alpha = 0;
 
@@ -217,12 +247,45 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
         
         Enum eventType = (Enum)Enum.ToObject(targetEnum, eventTypeSlider.Value);
         
+        (Drawable Drawable, IBindable Bindable) addBaseOption(UbAnimateToolboxData.BaseOption option, object? parameterValue)
+        {
+            var (drawable, bindable) = option.CreateDrawableAndBindable(() =>
+            {
+                updateConditionalGroups();
+                writeEventData();
+            });
+
+            parameterContainer.Add(drawable);
+            bindables.Add(bindable);
+
+            if (parameterValue != null)
+            {
+                var valueProperty = bindable.GetType().GetProperty("Value");
+                if (valueProperty != null)
+                {
+                    // Check if the parameter is of the correct type before setting it
+                    var parameterType = parameterValue.GetType();
+                    if (valueProperty.PropertyType.IsAssignableFrom(parameterType))
+                    {
+                        valueProperty.SetValue(bindable, parameterValue);
+                    }
+                    else
+                    {
+                        Logger.Log(
+                            $"[UNANIMATED] Parameter type mismatch for category {category} and event type {eventType}. Expected: {valueProperty.PropertyType.Name}, Got: {parameterType.Name}");
+                    }
+                }
+            }
+
+            return (drawable, bindable);
+        }
+        
         if (UbAnimateToolboxData.CategoryOptions.TryGetValue(category, out var typeOptions) && typeOptions.TryGetValue(eventType, out var options))
         {
             var hasIntOption = false;
-            for (var i = 0; i < options.Count; i++)
+            var parameterIndex = 0;
+            foreach (var option in options)
             {
-                var option = options[i];
                 if (option is UbAnimateToolboxData.FloatOption intOption)
                 {
                     if (intOption.Markers != null)
@@ -232,30 +295,45 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
 
                     hasIntOption = true;
                 }
-
-                var (drawable, bindable) = option.CreateDrawableAndBindable(writeEventData);
-                parameterContainer.Add(drawable);
-                bindables.Add(bindable);
-
-                if (parameters != null)
+                
+                if (option is UbAnimateToolboxData.BaseOption baseOption)
                 {
-                    var valueProperty = bindable.GetType().GetProperty("Value");
-                    if (valueProperty != null && i < parameters.Length)
+                    var parameterValue = parameters != null && parameterIndex < parameters.Length ? parameters[parameterIndex] : null;
+                    addBaseOption(baseOption, parameterValue);
+                    parameterIndex++;
+                } else if (option is UbAnimateToolboxData.ConditionalOption conditionalOption)
+                {
+                    var targetIndex = conditionalOption.TargetIndex;
+                    
+                    if (targetIndex < 0 || targetIndex >= bindables.Count)
                     {
-                        // Check if the parameter is of the correct type before setting it
-                        var parameterType = parameters[i]?.GetType();
-                        if (parameterType != null && valueProperty.PropertyType.IsAssignableFrom(parameterType))
-                        {
-                            valueProperty.SetValue(bindable, parameters[i]);
-                        }
-                        else
-                        {
-                            Logger.Log($"[UNANIMATED] Parameter type mismatch for index {i} in category {category} and event type {eventType}. Expected: {valueProperty.PropertyType.Name}, Got: {(parameterType?.Name ?? "null")}");
-                        }
+                        Logger.Log($"[UNANIMATED] Invalid target index {targetIndex} for conditional option. Skipping.");
+                        continue;
                     }
+                    
+                    var targetBindable = bindables[targetIndex];
+                    var conditionMet = Equals(getIBindableValue(targetBindable), conditionalOption.TargetValue);
+                    var conditionalChildOptions = new List<(Drawable Drawable, IBindable Bindable)>();
+
+                    foreach (var childOption in conditionalOption.Options)
+                    {
+                        var parameterValue = conditionMet && parameters != null && parameterIndex < parameters.Length
+                            ? parameters[parameterIndex]
+                            : null;
+                        var conditionalOptionPair = addBaseOption(childOption, parameterValue);
+                        conditionalChildOptions.Add(conditionalOptionPair);
+                        // note: only increment parameterIndex if the condition is met, otherwise it skips this parameter
+                        // (for example if there are other options after this conditional option)
+                        if (conditionMet)
+                            parameterIndex++;
+                    }
+
+                    conditionalGroups.Add((targetBindable, conditionalOption.TargetValue, conditionalChildOptions.ToArray()));
+
                 }
             }
 
+            // Disable number limits option
             if (hasIntOption)
             {
                 FormCheckBox checkbox;
@@ -281,6 +359,7 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
             }
 
             
+            // Hold duration input field
             var hitObject = noteBuilder.GetHitObject();
             if (hitObject is IHasDuration durationNote)
             {
@@ -307,7 +386,18 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
             }
         }
         
+        updateConditionalGroups();
         writeEventData();
+    }
+
+    private void updateConditionalGroups()
+    {
+        foreach (var (target, value, options) in conditionalGroups)
+        {
+            var alpha = Equals(getIBindableValue(target), value) ? 1 : 0;
+            foreach (var (drawable, _) in options)
+                drawable.Alpha = alpha;
+        }
     }
 
     private OsuConfigManager config = null!;
