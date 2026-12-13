@@ -343,6 +343,7 @@ namespace osu.Game.Rulesets.UMania.Edit.Setup
                 beatmapStream.CopyTo(fs);
             }
 
+            // Audio
             string audioPath = Path.Combine(tempPath, audioFilename);
 
             using (var fs = File.Create(audioPath))
@@ -350,7 +351,53 @@ namespace osu.Game.Rulesets.UMania.Edit.Setup
                 audioStream.Seek(0, SeekOrigin.Begin);
                 audioStream.CopyTo(fs);
             }
+            
+            // Video
+            // Purge any existing video files in the temp folder
+            string[] videoFiles = { "video.mp4", "video.webm" };
+            if (Directory.Exists(tempPath))
+            {
+                foreach (var videoFileName in videoFiles)
+                {
+                    var existingVideoPath = Path.Combine(tempPath, videoFileName);
+                    if (File.Exists(existingVideoPath))
+                    {
+                        try
+                        {
+                            File.Delete(existingVideoPath);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.Log($"Failed to delete existing video file: {existingVideoPath}. Exception: {ex.Message}");
+                        }
+                    }
+                }
+            }
+            
+            // Video
+            string videoFilename = workingBeatmap.Storyboard.PrimaryVideo?.Path ?? string.Empty;
+            var videoFile = string.IsNullOrEmpty(videoFilename) ? null : beatmapSet.GetFile(videoFilename);
+            
+            if (videoFile != null)
+            {
+                var videoStream = workingBeatmap.GetStream(videoFile.File.GetStoragePath());
+                if (videoStream != null)
+                {
+                    string videoEntryName = videoFilename.EndsWith(".webm", StringComparison.OrdinalIgnoreCase)
+                        ? "video.webm"
+                        : "video.mp4";
+                    string videoPath = Path.Combine(tempPath, videoEntryName);
 
+                    using (var fs = File.Create(videoPath))
+                    {
+                        videoStream.Seek(0, SeekOrigin.Begin);
+                        videoStream.CopyTo(fs);
+                    }
+
+                    videoStream.Dispose();
+                }
+            }
+            
             beatmapStream.Dispose();
             audioStream.Dispose();
 
