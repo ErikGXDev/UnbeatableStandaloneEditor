@@ -66,6 +66,9 @@ public partial class KeyBasedChartingHandler : Drawable
         int keyIndex = Array.IndexOf(blockerKeys, key);
         if (keyIndex < 0)
             return false;
+        
+        if (keyIndex > 5)
+            return true;
 
         int column = columnMapping[keyIndex];
 
@@ -80,8 +83,9 @@ public partial class KeyBasedChartingHandler : Drawable
     public bool TryReleaseKey(Key key)
     {
         int keyIndex = Array.IndexOf(blockerKeys, key);
-        if (keyIndex < 0)
+        if (keyIndex < 0 || keyIndex > 5)
             return false;
+
 
         int column = columnMapping[keyIndex];
 
