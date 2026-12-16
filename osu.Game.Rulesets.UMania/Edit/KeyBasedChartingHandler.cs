@@ -39,7 +39,7 @@ public partial class KeyBasedChartingHandler : Drawable
 
     private double scrollAccumulation;
 
-    private static readonly Key[] columnKeys =
+    private static readonly Key[] blockerKeys =
     {
         Key.Number1,
         Key.Number2,
@@ -47,6 +47,10 @@ public partial class KeyBasedChartingHandler : Drawable
         Key.Number4,
         Key.Number5,
         Key.Number6,
+        Key.Number7,
+        Key.Number8,
+        Key.Number9,
+        Key.Number0,
     };
 
     // In 4-key mode the visual column order changes to 0,2,3,1,4,5.
@@ -59,7 +63,7 @@ public partial class KeyBasedChartingHandler : Drawable
         if (!Enabled)
             return false;
 
-        int keyIndex = Array.IndexOf(columnKeys, key);
+        int keyIndex = Array.IndexOf(blockerKeys, key);
         if (keyIndex < 0)
             return false;
 
@@ -75,7 +79,7 @@ public partial class KeyBasedChartingHandler : Drawable
 
     public bool TryReleaseKey(Key key)
     {
-        int keyIndex = Array.IndexOf(columnKeys, key);
+        int keyIndex = Array.IndexOf(blockerKeys, key);
         if (keyIndex < 0)
             return false;
 
