@@ -1120,9 +1120,9 @@ public partial class UbAnimateToolboxData
                 {
                     CameraAction.CustomCameraTarget,
                     [
-                        new FloatOption("X", 0, -10, 10, 0.01f, new float[] { -5.5f, -1.9f, -1.0f, 0, 1.0f, 1.9f, 5.5f }),
-                        new FloatOption("Y", 0, -10, 10, 0.01f, new float[] { 2.0f, 3.5f, 5 }),
-                        new FloatOption("Z", 0, -10, 10, 0.01f, new float[] { -6.0f, -8.0f, -8.5f }),
+                        new FloatOption("X", 0, -10, 10, 0.01f, new float[] { -5.5f, -3f, -1f, -1.0f, 0, 1.0f, 1f, 3f, 5.5f }),
+                        new FloatOption("Y", 0, -10, 10, 0.01f, new float[] { 1f, 2f }),
+                        new FloatOption("Z", 0, -10, 10, 0.01f, new float[] { -6f, -7f, -8.5f, -9f }),
                         new EnumStringOption<CustomModifier>("Modifier"),
                     ]
                 },
