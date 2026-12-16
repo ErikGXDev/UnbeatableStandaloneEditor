@@ -1,7 +1,9 @@
 ﻿## What's new
 
-- Updated Websocket integration (V5)
-  - Added support for videos when exporting maps through Websocket, and improved UNANIMATED compatibility.
-  - This requires you to update your mod [(Download it here](https://github.com/ErikGXDev/UnbeatableWebsocket/releases/latest)
+- Updated UNANIMATED
+  - Added new correct markers to the Custom Camera Target action
+  - Clicking away from the toolbox should now commit changes correctly
+- Added an "Instant Spam" tool, enable it in the experimental settings
+- Fixed the keys 7-9 doing things during key-charting
 
 **Happy mapping!**
