@@ -427,8 +427,13 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
 
     private void updateActiveState()
     {
-        
         var selected = beatmap.SelectedHitObjects.OfType<ManiaHitObject>().ToList();
+       
+        if (active.Value)
+        {
+            GetContainingFocusManager()?.ChangeFocus(null);
+            writeEventData();
+        }
 
         if (selected.Count == 1 && (selected[0].Column == 1 || selected[0].Column == 0))
         {
@@ -447,9 +452,6 @@ public partial class UbAnimateToolbox : EditorToolboxGroup
             // Not a valid note
             active.Value = false;
             noteBuilder.ChangeHitObject(null);
-            
-            
-            
         }
         else
         {
