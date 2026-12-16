@@ -572,6 +572,11 @@ public partial class UnbeatableHitObjectComposer : ManiaHitObjectComposer, IKeyB
         {
             RightToolbox.Add(new UbBlindSideswapToolbox());
         }
+        
+        if (config.Get<bool>(OsuSetting.EditorSlightlyLessEvil))
+        {
+            RightToolbox.Add(new UbSpamInstantToolbox());
+        }
 
         if (config.Get<bool>(OsuSetting.EditorNoteSnippets))
         {

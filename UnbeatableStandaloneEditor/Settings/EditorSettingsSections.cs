@@ -450,16 +450,23 @@ public partial class ExperimentalSettingsSection : EditorSettingsSection
             },
             new TooltipCheckbox()
             {
-                LabelText = "Enable note spawn delay feature",
+                LabelText = "Enable note spawn delay toolbox",
                 RelativeSizeAxes = Axes.X,
                 Current = osuConfig.GetBindable<bool>(OsuSetting.EditorSetpieceSillyShenanigans),
                 Margin = new MarginPadding { Bottom = 10 },
             },
             new TooltipCheckbox()
             {
-                LabelText = "Enable blind sideswap feature",
+                LabelText = "Enable blind sideswap toolbox",
                 RelativeSizeAxes = Axes.X,
                 Current = osuConfig.GetBindable<bool>(OsuSetting.EditorEvilInAKettle),
+                Margin = new MarginPadding { Bottom = 10 },
+            },
+            new TooltipCheckbox()
+            {
+                LabelText = "Enable instant spam toolbox",
+                RelativeSizeAxes = Axes.X,
+                Current = osuConfig.GetBindable<bool>(OsuSetting.EditorSlightlyLessEvil),
                 Margin = new MarginPadding { Bottom = 10 },
             },
             new TooltipCheckbox()

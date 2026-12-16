@@ -235,6 +235,7 @@ namespace osu.Game.Configuration
             SetDefault(OsuSetting.EditorDefaultUsername, ""); // FIX: Default charter name
             SetDefault(OsuSetting.EditorInvertKeychartUnanimated, false); // FIX: Invert keychart unanimated notes
             SetDefault(OsuSetting.EditorEvilInAKettle, false);
+            SetDefault(OsuSetting.EditorSlightlyLessEvil, false);
             SetDefault(OsuSetting.EditorFlooredSnap, false); // FIX: Floored snap for editor
             SetDefault(OsuSetting.EditorNoteSnippets, false); // FIX: Prefabs for editor
             SetDefault(OsuSetting.EditorPats, 0);
@@ -567,6 +568,7 @@ namespace osu.Game.Configuration
         EditorPaintMode, // FIX: Paint mode for placing multiple notes by dragging
         EditorInvertKeychartUnanimated,
         EditorEvilInAKettle,
+        EditorSlightlyLessEvil,
         EditorFlooredSnap,
         EditorRemoveTagsForFilename,
         EditorPats,
