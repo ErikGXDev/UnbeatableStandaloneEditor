@@ -198,6 +198,38 @@ public enum StageSceneAction
     TrainStationRhythmPixel,
 }
 
+public enum StageSceneActionWithReset
+{
+    Reset,
+    TrainStationRhythm,
+    StadiumPast,
+    StadiumPresent,
+    DreamReflection,
+    PrisonYard,
+    MovingTrain,
+    LighthouseStage,
+    LoadingDockInterior,
+    RecordingStudio,
+    CityStreet,
+    CityCenter,
+    TutorialRhythm,
+    RichPeopleConcert,
+    AlleywayStage,
+    WarehouseStage,
+    HARMLobby,
+    HARMZeroMomentArray,
+    HARMSforzandoArena,
+    HARMGraveyard,
+    NSR_Stage,
+    GreenscreenRhythm,
+    PlaybackStage,
+    BirdBrainRhythm,
+    WomenWrestlingRhythm,
+    NOISZRhythm,
+    TrainStationRhythmPixel,
+}
+
+
 public enum VisualsAction
 {
     [Description("Time and Weather")]
@@ -1254,7 +1286,7 @@ public partial class UbAnimateToolboxData
         { CategoryType.UNANIMATED, new CategoryInfo(typeof(UnanimatedAction), "Type") },
         { CategoryType.Character, new CategoryInfo(typeof(CharacterAction), "Type") },
         { CategoryType.Gameplay, new CategoryInfo(typeof(GameplayAction), "Type") },
-        { CategoryType.StageScene, new CategoryInfo(typeof(StageSceneAction), "New Stage") },
+        { CategoryType.StageScene, new CategoryInfo(typeof(StageSceneActionWithReset), "New Stage") },
         { CategoryType.UI, new CategoryInfo(typeof(UIAction), "Type") },
         { CategoryType.Visuals, new CategoryInfo(typeof(VisualsAction), "Type") },
         { CategoryType.Countdown, new CategoryInfo(typeof(CountdownAction), "Type") },
