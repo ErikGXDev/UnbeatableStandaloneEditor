@@ -384,7 +384,20 @@ public enum BackgroundVideoAction
 {
     Show,
     Hide,
+    Lock,
     AspectRatioMode
+}
+
+public enum LockMode
+{
+    [Description("None (Reset)")]
+    None,
+    
+    [Description("To Camera")]
+    ToCamera,
+    
+    [Description("To World")]
+    ToWorld
 }
 
 public enum AspectRatioMode
@@ -1274,6 +1287,7 @@ public partial class UbAnimateToolboxData
             {
                 { BackgroundVideoAction.Show, [] },
                 { BackgroundVideoAction.Hide, [] },
+                { BackgroundVideoAction.Lock, [new EnumStringOption<LockMode>("Lock Mode")] },
                 { BackgroundVideoAction.AspectRatioMode, [new EnumStringOption<AspectRatioMode>("Aspect Ratio Mode")] }
             }
         }
