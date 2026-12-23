@@ -10,13 +10,16 @@ namespace osu.Game.Rulesets.UMania.Edit.Composition
 {
     public class UbHoldNoteCompositionTool : UbBaseCompositionTool
     {
-        public UbHoldNoteCompositionTool(string name, UbIconType icon, List<int> columns, List<string> hitSamples, string bank = HitSampleInfo.BANK_NORMAL)
+        public List<string>? SingleHitSampleInfos;
+        
+        public UbHoldNoteCompositionTool(string name, UbIconType icon, List<int> columns, List<string> hitSamples, string bank = HitSampleInfo.BANK_NORMAL, List<string>? singleHitSampleInfos = null)
             : base(name, icon, columns, hitSamples, bank)
         {
+            SingleHitSampleInfos = singleHitSampleInfos;
         }
 
         //public override Drawable CreateIcon() => new BeatmapStatisticIcon(BeatmapStatisticsIconType.Sliders);
 
-        public override HitObjectPlacementBlueprint CreatePlacementBlueprint() => new UbHoldNotePlacementBlueprint(Columns, HitSamples, Bank);
+        public override HitObjectPlacementBlueprint CreatePlacementBlueprint() => new UbHoldNotePlacementBlueprint(Columns, HitSamples, Bank, SingleHitSampleInfos);
     }
 }

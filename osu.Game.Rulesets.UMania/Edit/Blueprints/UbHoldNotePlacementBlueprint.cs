@@ -3,7 +3,10 @@
 
 using System.Collections.Generic;
 using osu.Framework.Allocation;
+using osu.Framework.Utils;
 using osu.Game.Graphics.UserInterface;
+using osu.Game.Rulesets.UMania.Objects;
+using osu.Game.Screens.Edit.Compose;
 
 namespace osu.Game.Rulesets.UMania.Edit.Blueprints
 {
@@ -12,12 +15,14 @@ namespace osu.Game.Rulesets.UMania.Edit.Blueprints
         private readonly List<string> hitSampleInfos;
         private readonly List<int> columns;
         private readonly string mainBank;
+        private readonly List<string>? singleHitSampleInfos;
 
-        public UbHoldNotePlacementBlueprint(List<int> columns, List<string> hitSampleInfos, string mainBank)
+        public UbHoldNotePlacementBlueprint(List<int> columns, List<string> hitSampleInfos, string mainBank, List<string>? singleHitSampleInfos = null)
         {
             this.hitSampleInfos = hitSampleInfos;
             this.columns = columns;
             this.mainBank = mainBank;
+            this.singleHitSampleInfos = singleHitSampleInfos;
         }
         
         [BackgroundDependencyLoader]
@@ -37,12 +42,36 @@ namespace osu.Game.Rulesets.UMania.Edit.Blueprints
                                                        (composer.SettingShowAllowedColumns.Value ==
                                                            TernaryState.False || columns.Contains(HitObject.Column));
 
+        [Resolved]
+        private IPlacementHandler placementHandler { get; set; } = null!;
+        
         public override void EndPlacement(bool commit)
         {
-            base.EndPlacement(commit);
+            
 
             if (composer == null)
                 return;
+            
+            // Single note placement on 0 duration
+            if (commit && IsValidForPlacement && Precision.AlmostEquals(HitObject.Duration, 0) && singleHitSampleInfos != null)
+            {
+                var newNote = new Note()
+                {
+                    StartTime = HitObject.StartTime,
+                    Samples = HitObject.Samples,
+                    HitWindows = HitObject.HitWindows,
+                    Column = HitObject.Column,
+                };
+                
+                var noteHelper2 = new UbNoteBuilderHelper(composer, newNote);
+                noteHelper2.ApplyEverything(singleHitSampleInfos, mainBank);
+                
+                placementHandler.CommitPlacement(newNote);
+
+                return;
+            }
+            
+            base.EndPlacement(commit);
 
             var noteHelper = new UbNoteBuilderHelper(composer, HitObject);
             noteHelper.ApplyEverything(hitSampleInfos, mainBank);

@@ -25,9 +25,7 @@ namespace osu.Game.Rulesets.UMania.Edit.Blueprints
 
         [Resolved]
         private IScrollingInfo scrollingInfo { get; set; } = null!;
-
-        protected override bool IsValidForPlacement => Precision.DefinitelyBigger(HitObject.Duration, 0);
-
+        
         public HoldNotePlacementBlueprint()
             : base(new HoldNote())
         {

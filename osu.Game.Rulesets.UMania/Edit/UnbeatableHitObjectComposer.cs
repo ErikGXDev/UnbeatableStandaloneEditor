@@ -234,16 +234,16 @@ public partial class UnbeatableHitObjectComposer : ManiaHitObjectComposer, IKeyB
 
         // Normal Notes
         new UbNoteCompositionTool("Note", UbIconType.Note, [2, 3], []),
-        new UbHoldNoteCompositionTool("Hold", UbIconType.Hold, [2, 3], []),
+        new UbHoldNoteCompositionTool("Hold", UbIconType.Hold, [2, 3], [], "normal", []),
 
         // Dodge
         new UbNoteCompositionTool("Dodge", UbIconType.Dodge, [2, 3], [HitSampleInfo.HIT_WHISTLE]),
         // Blue/Double
-        new UbHoldNoteCompositionTool("Double", UbIconType.Double, [2, 3], [HitSampleInfo.HIT_WHISTLE]),
+        new UbHoldNoteCompositionTool("Double", UbIconType.Double, [2, 3], [HitSampleInfo.HIT_WHISTLE], "normal", [HitSampleInfo.HIT_WHISTLE]),
         // Freestyle
         new UbNoteCompositionTool("Freestyle", UbIconType.Freestyle, [5], []),
         // Spam
-        new UbHoldNoteCompositionTool("Spam", UbIconType.Spam, [5], [HitSampleInfo.HIT_FINISH]),
+        new UbHoldNoteCompositionTool("Spam", UbIconType.Spam, [5], [HitSampleInfo.HIT_FINISH], "normal", []),
 
         // Flip
         new UbNoteCompositionTool("Flip", UbIconType.Flip, [4], []),
