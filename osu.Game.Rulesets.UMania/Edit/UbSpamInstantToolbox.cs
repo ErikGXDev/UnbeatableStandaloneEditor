@@ -132,7 +132,7 @@ public partial class UbSpamInstantToolbox : EditorToolboxGroup
         {
             if (h is IHasDuration duration)
             {
-                duration.Duration = -200;
+                duration.Duration = 0;
                 beatmap.Update(h);
             }
         }

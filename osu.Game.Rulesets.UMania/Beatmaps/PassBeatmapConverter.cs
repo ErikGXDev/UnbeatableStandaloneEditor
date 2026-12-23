@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using osu.Framework.Logging;
+using osu.Framework.Utils;
 using osu.Game.Audio;
 using osu.Game.Beatmaps;
 using osu.Game.Beatmaps.ControlPoints;
@@ -99,11 +99,16 @@ public class PassBeatmapConverter : BeatmapConverter<HitObject>
             {
                 noteBuilder.ChangeHitObject(cloned);
 
+                // Turn 0 duration spams into -200ms
+                if (cloned is IHasDuration duration && Precision.AlmostEquals(duration.Duration, 0) && Precision.AlmostEquals(xPos2.X, 5))
+                {
+                    duration.Duration = -200;
+                }
+                
                 if (noteBuilder.HasFileHitSample())
                 {
                     var data = noteBuilder.GetFileHitSampleData();
                     
-                    var type = noteBuilder.InferObjectTypeIcon();
 
                     if (data.StartsWith("setpiece_") && (int)xPos2.X != 4) // setpiece_100_100, (scroll speed, distance), no cam notes
                     {
