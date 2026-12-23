@@ -1,9 +1,9 @@
 ﻿## What's new
 
-- Updated UNANIMATED
-  - Added new correct markers to the Custom Camera Target action
-  - Clicking away from the toolbox should now commit changes correctly
-- Added an "Instant Spam" tool, enable it in the experimental settings
-- Fixed the keys 7-9 doing things during key-charting
+- You can now place single notes when a hold note tool is selected by placing a hold while the duration is 0
+- Updated UNANIMATED integration (v0.1.35)
+  - Added the Lock option to Background Video
+  - Added Reset option for Stage switching
+- Made the instant spam tool create intermediary 0ms spams (which are easier to work with)
 
 **Happy mapping!**
