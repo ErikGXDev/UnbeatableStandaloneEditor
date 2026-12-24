@@ -58,10 +58,10 @@ public partial class MainGame : OsuGameBase, IKeyBindingHandler<GlobalAction>
 
         Add(screenStack = new OsuScreenStack { RelativeSizeAxes = Axes.Both });
 
-        Add(dialogOverlay);
         Add(notificationOverlay);
         Add(volumeOverlay);
         Add(settingsOverlay);
+        Add(dialogOverlay);
         Add(onScreenDisplay);
     }
 

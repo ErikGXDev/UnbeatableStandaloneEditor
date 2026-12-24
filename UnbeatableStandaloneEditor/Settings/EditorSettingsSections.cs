@@ -13,16 +13,16 @@ using osu.Game.Custom;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
 using osu.Game.Graphics.Sprites;
-using osu.Game.Graphics.UserInterface;
 using osu.Game.Graphics.UserInterfaceV2;
 using osu.Game.Overlays;
+using osu.Game.Overlays.Dialog;
 using osu.Game.Overlays.Settings;
 using osu.Game.Rulesets;
 using osu.Game.Rulesets.UMania;
 using osu.Game.Rulesets.UMania.Configuration;
 using osu.Game.Rulesets.UMania.UI;
-using osu.Game.Screens.Edit;
 using osuTK;
+using UnbeatableStandaloneEditor.Import;
 
 namespace UnbeatableStandaloneEditor.Settings;
 
@@ -280,9 +280,21 @@ public partial class BackupSettingsSection : EditorSettingsSection
 
     public override Drawable CreateIcon() => new SpriteIcon { Icon = FontAwesome.Solid.Save };
 
+    [Resolved]
+    private Storage storage { get; set; } = null!;
+
+    [Resolved]
+    private IDialogOverlay dialogOverlay { get; set; } = null!;
+
+    [Resolved(canBeNull: true)]
+    private OnScreenDisplay? onScreenDisplay { get; set; }
+
+
     [BackgroundDependencyLoader]
-    private void load(OsuConfigManager osuConfig, OverlayColourProvider colourProvider, GameHost host, Storage storage)
+    private void load(OsuConfigManager osuConfig, OverlayColourProvider colourProvider, GameHost host, OsuColour colours)
     {
+        var backupFileCount = storage.GetFiles("backups", "*" + backupSuffix).Count();
+
         Children = new Drawable[]
         {
             new TooltipCheckbox()
@@ -310,17 +322,97 @@ public partial class BackupSettingsSection : EditorSettingsSection
                 Colour = colourProvider.Content1.Opacity(0.75f),
                 Margin = new MarginPadding { Bottom = 8 },
             },
-            new RoundedButton()
+            new FillFlowContainer()
             {
-                Width = 180,
-                Height = 30,
-                Text = "Open backups folder",
-                Colour = colourProvider.Colour1,
-                BackgroundColour = colourProvider.Background2,
-                Scale = new Vector2(0.9f),
-                Action = () => host.OpenFileExternally(storage.GetFullPath("backups")),
+                Direction = FillDirection.Horizontal,
+                AutoSizeAxes = Axes.Y,
+                RelativeSizeAxes = Axes.X,
+                Spacing = new Vector2(10, 0),
+                Children = new Drawable[]
+                {
+                    new RoundedButton()
+                    {
+                        Width = 180,
+                        Height = 30,
+                        Text = "Open backups folder",
+                        Colour = colourProvider.Colour1,
+                        BackgroundColour = colourProvider.Background2,
+                        Scale = new Vector2(0.9f),
+                        Action = () => host.OpenFileExternally(storage.GetFullPath("backups")),
+                    },
+                    new RoundedButton()
+                    {
+                        Width = 180,
+                        Height = 30,
+                        Text = "Clean up old backups",
+                        Colour = colourProvider.Colour1,
+                        BackgroundColour = backupFileCount > 1000 ? colours.DangerousButtonColour : colourProvider.Background2,
+                        Scale = new Vector2(0.9f),
+                        Action = cleanUpBackups,
+                    },
+                }
             },
+
         };
+    }
+
+    private string backupSuffix = ".backup.osu";
+
+    private void cleanUpBackups()
+    {
+        var files = storage.GetFiles("backups", "*" + backupSuffix);
+
+        var latestBackups = new Dictionary<string, (DateTime Date, string Path)>();
+        var filesToDelete = new List<string>();
+
+        foreach (var file in files)
+        {
+            var fileName = Path.GetFileName(file);
+
+            if (!fileName.EndsWith(backupSuffix, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var nameWithoutSuffix = fileName.TrimEnd(backupSuffix.ToCharArray());
+            var parts = nameWithoutSuffix.Split('_');
+            if (parts.Length < 7)
+                continue;
+
+            var dateString = string.Join("_", parts[^6..]);
+            if (!DateTime.TryParseExact(dateString, "dd_MM_yy_HH_mm_ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date))
+                continue;
+
+            var mapIdentifier = string.Join("_", parts[..^6]);
+            if (latestBackups.TryGetValue(mapIdentifier, out var latestBackup))
+            {
+                if (date > latestBackup.Date)
+                {
+                    filesToDelete.Add(latestBackup.Path);
+                    latestBackups[mapIdentifier] = (date, file);
+                }
+                else
+                    filesToDelete.Add(file);
+            }
+            else
+                latestBackups.Add(mapIdentifier, (date, file));
+        }
+
+        if (filesToDelete.Count == 0)
+        {
+            onScreenDisplay?.Display(new ImportPopover.BeatmapEditorToast($"No backups to clean up."));
+            return;
+        }
+
+        dialogOverlay.Push(new ConfirmDialog(
+            $"Clean up {filesToDelete.Count} backups?\nThis will delete all backups except the most recent one for each map!",
+            () =>
+            {
+                foreach (var file in filesToDelete)
+                    storage.Delete(file);
+
+                onScreenDisplay?.Display(new ImportPopover.BeatmapEditorToast($"Cleaned up {filesToDelete.Count} backups."));
+            }));
+
+
     }
 }
 
