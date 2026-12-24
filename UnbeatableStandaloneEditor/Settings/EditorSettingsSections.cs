@@ -178,7 +178,7 @@ public partial class AdvancedSettingsSection : EditorSettingsSection
             },
             new TooltipCheckbox
             {
-                LabelText = "UNANIMATED support",
+                LabelText = "UNANIMATED integration",
                 TooltipText = "Enables new note types for Stefy's downloadable UNANIMATED mod. Adds new \"Animate\" note types for the 2nd lane, which can be edited in a new menu on the right when selected.",
                 RelativeSizeAxes = Axes.X,
                 Current = osuConfig.GetBindable<bool>(OsuSetting.EditorUnanimated),
