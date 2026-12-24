@@ -403,7 +403,7 @@ public partial class BackupSettingsSection : EditorSettingsSection
         }
 
         dialogOverlay.Push(new ConfirmDialog(
-            $"Clean up {filesToDelete.Count} backups?\nThis will delete all backups except the most recent one for each map!",
+            $"Clean up {filesToDelete.Count} backups?\nThis will delete all backups except the most recent one for each chart!",
             () =>
             {
                 foreach (var file in filesToDelete)
