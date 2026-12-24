@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
@@ -10,11 +11,32 @@ using osu.Game.Graphics.UserInterface;
 
 namespace osu.Game.Custom;
 
-public partial class EnumDropdownSettingsInput<T> : ContainerWithTooltip where T : struct, Enum
+public partial class EnumDropdownSettingsInput<T> : ContainerWithTooltip, IFilterable where T : struct, Enum
 {
     private OsuEnumDropdown<T> enumDropdown;
     
     public string LabelText { get; init; } = "";
+
+    public IEnumerable<LocalisableString> FilterTerms => new LocalisableString[] { LabelText };
+
+    private bool matchingFilter = true;
+
+    public bool MatchingFilter
+    {
+        get => matchingFilter;
+        set
+        {
+            bool wasPresent = IsPresent;
+            matchingFilter = value;
+
+            if (IsPresent != wasPresent)
+                Invalidate(Invalidation.Presence);
+        }
+    }
+
+    public override bool IsPresent => base.IsPresent && MatchingFilter;
+
+    public bool FilteringActive { get; set; }
 
     public required Bindable<T> Current { get; init; }
         

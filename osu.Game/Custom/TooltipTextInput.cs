@@ -1,8 +1,6 @@
-using System;
-using System.Globalization;
+using System.Collections.Generic;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
-using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Cursor;
@@ -19,7 +17,7 @@ using osuTK;
 namespace osu.Game.Custom;
 
 
-public partial class TooltipTextInput : Container, IHasTooltip
+public partial class TooltipTextInput : Container, IHasTooltip, IFilterable
 {
     private const float height = 24;
     private const float step_width = 18;
@@ -29,6 +27,27 @@ public partial class TooltipTextInput : Container, IHasTooltip
     public LocalisableString LabelText { get; set; }
 
     public LocalisableString TooltipText { get; set; }
+
+    public IEnumerable<LocalisableString> FilterTerms => new[] { LabelText };
+
+    private bool matchingFilter = true;
+
+    public bool MatchingFilter
+    {
+        get => matchingFilter;
+        set
+        {
+            bool wasPresent = IsPresent;
+            matchingFilter = value;
+
+            if (IsPresent != wasPresent)
+                Invalidate(Invalidation.Presence);
+        }
+    }
+
+    public override bool IsPresent => base.IsPresent && MatchingFilter;
+
+    public bool FilteringActive { get; set; }
 
     private readonly BindableWithCurrent<string> current = new BindableWithCurrent<string>();
     

@@ -75,7 +75,7 @@ public partial class GeneralSettingsSection : EditorSettingsSection
 
     public override Drawable CreateIcon() => new SpriteIcon { Icon = FontAwesome.Solid.Cog };
 
-    private OsuCheckbox mouseCheckbox = null!;
+    private TooltipCheckbox mouseCheckbox = null!;
     private TooltipCheckbox scrollDirectionCheckbox = null!;
 
 
@@ -84,7 +84,7 @@ public partial class GeneralSettingsSection : EditorSettingsSection
     {
         Children = new Drawable[]
         {
-            mouseCheckbox = new OsuCheckbox()
+            mouseCheckbox = new TooltipCheckbox()
             {
                 LabelText = "Show system cursor",
                 RelativeSizeAxes = Axes.X,

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -19,7 +20,7 @@ using osuTK;
 namespace osu.Game.Custom;
 
 
-public partial class TooltipNumberInput : Container, IHasTooltip
+public partial class TooltipNumberInput : Container, IHasTooltip, IFilterable
 {
     public static string OffsetTooltip =
         "All notes and timings will have this offset added to them when exporting maps. (Default: 0)\nWhen importing a map that has this offset, you can use the \"Offset all points\" button in the timing tab to move all points back again.";          
@@ -36,6 +37,27 @@ public partial class TooltipNumberInput : Container, IHasTooltip
     public LocalisableString LabelText { get; set; }
 
     public LocalisableString TooltipText { get; set; }
+
+    public IEnumerable<LocalisableString> FilterTerms => new[] { LabelText };
+
+    private bool matchingFilter = true;
+
+    public bool MatchingFilter
+    {
+        get => matchingFilter;
+        set
+        {
+            bool wasPresent = IsPresent;
+            matchingFilter = value;
+
+            if (IsPresent != wasPresent)
+                Invalidate(Invalidation.Presence);
+        }
+    }
+
+    public override bool IsPresent => base.IsPresent && MatchingFilter;
+
+    public bool FilteringActive { get; set; }
 
     private readonly BindableWithCurrent<int> current = new BindableWithCurrent<int>();
     
