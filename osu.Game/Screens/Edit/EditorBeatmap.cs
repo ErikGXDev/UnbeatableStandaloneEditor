@@ -335,7 +335,8 @@ namespace osu.Game.Screens.Edit
 
             BeginChange();
 
-            foreach (var h in SelectedHitObjects)
+            // FIX: Keep change in chart order
+            foreach (var h in SelectedHitObjects.OrderBy(FindIndex).ToArray())
             {
                 action(h);
                 Update(h);
