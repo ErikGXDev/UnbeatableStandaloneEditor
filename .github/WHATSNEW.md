@@ -1,9 +1,9 @@
 ﻿## What's new
 
-- You can now place single notes when a hold note tool is selected by placing a hold while the duration is 0
-- Updated UNANIMATED integration (v0.1.35)
-  - Added the Lock option to Background Video
-  - Added Reset option for Stage switching
-- Made the instant spam tool create intermediary 0ms spams (which are easier to work with)
+- Selecting and moving notes no longer changes their placement order
+- You can now actually search for single settings in the settings menu
+- Added a "Clean up old backups" button to the backup settings section
+  - This will delete all backups except the newest one for each chart.
+- Renamed UNANIMATED integration setting
 
 **Happy mapping!**
